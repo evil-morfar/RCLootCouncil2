@@ -249,8 +249,18 @@ date = os.date
 debugprofilestop = os.clock
 
 C_AddOns = {
-	GetAddOnMetadata = function(arg)
-		return "NOT_IMPLEMENTED"
+	GetAddOnMetadata = function(_, var)
+		local toc = assert(io.open("RCLootCouncil.toc", "r"))
+		local value
+		for line in toc:lines() do
+			local key, metadata = line:match("^##%s*([^:]+):%s*(.-)%s*$")
+			if key == var then
+				value = metadata
+				break
+			end
+		end
+		toc:close()
+		return value
 	end,
 
 	LoadAddOn = function(args)
@@ -568,7 +578,7 @@ C_Timer = {
 		-- print("Creating timer with delay: ", delay)
 		local frame = CreateFrame("Frame")
 		frame:Show()
-		frame.timer = 0
+		frame.timer = GetTime()
 		frame.delay = delay
 		frame.elapsed = 0
 		frame:SetScript("OnUpdate", function(self, time)
