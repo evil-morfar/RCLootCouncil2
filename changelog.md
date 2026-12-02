@@ -1,3 +1,7 @@
+# 3.26.1
+
+Updated for patch 12.1.7
+
 # 3.26.0
 
 ## Changes
