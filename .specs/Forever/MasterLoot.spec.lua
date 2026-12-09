@@ -100,6 +100,13 @@ describe("#Forever #MasterLoot", function()
 
 			assert.is_nil(addon.lootSlotInfo[1].boss)
 		end)
+
+		it("uses the last known boss name after ENCOUNTER_END when the boss name is secret", function()
+			WoWAPI_FireEvent("ENCOUNTER_END", "123-1233", "EncounterEndBossName")
+			_G.GetUnitName.returns("SECRET")
+			WoWAPI_FireEvent("LOOT_READY")
+			assert.are.equal("EncounterEndBossName", addon.lootSlotInfo[1].boss)
+		end)
 	end)
 
 	describe("GetML", function()
