@@ -1801,7 +1801,7 @@ function RCLootCouncil:OnEvent(event, ...)
 		self.lootOpen = true
 		local boss = GetUnitName("target")
 		-- Patch 12.0.0: The target's name can be secret, and secrets can't be sent in comms.
-		if self.Utils:IsSecretValue(boss) then boss = nil end
+		if self.Utils:IsSecretValue(boss) then boss = self.bossName end
 		for i = 1, GetNumLootItems() do
 			if LootSlotHasItem(i) then
 				local texture, name, quantity, currencyID, quality = GetLootSlotInfo(i)
