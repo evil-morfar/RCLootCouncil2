@@ -64,6 +64,51 @@ describe("#Forever #MasterLoot", function()
 		end)
 	end)
 
+	describe("lootSlotInfo boss on LOOT_READY", function()
+		before_each(function()
+			stub(_G, "IsInInstance").returns(true)
+			stub(_G, "GetNumLootItems").returns(1)
+			stub(_G, "LootSlotHasItem").returns(true)
+			stub(_G, "GetLootSlotInfo").returns("texture", "name", 1, nil, 4)
+			stub(_G, "GetLootSlotLink").returns(_G.Items_Array[1])
+			stub(_G, "GetLootSourceInfo")
+			stub(_G, "GetUnitName")
+		end)
+
+		after_each(function()
+			_G.IsInInstance:revert()
+			_G.GetNumLootItems:revert()
+			_G.LootSlotHasItem:revert()
+			_G.GetLootSlotInfo:revert()
+			_G.GetLootSlotLink:revert()
+			_G.GetLootSourceInfo:revert()
+			_G.GetUnitName:revert()
+		end)
+
+		it("stores the target's name", function()
+			_G.GetUnitName.returns("TestBoss")
+
+			WoWAPI_FireEvent("LOOT_READY")
+
+			assert.are.equal("TestBoss", addon.lootSlotInfo[1].boss)
+		end)
+
+		it("stores no name when the target's name is secret", function()
+			_G.GetUnitName.returns("SECRET")
+
+			WoWAPI_FireEvent("LOOT_READY")
+
+			assert.is_nil(addon.lootSlotInfo[1].boss)
+		end)
+
+		it("uses the last known boss name after ENCOUNTER_END when the boss name is secret", function()
+			WoWAPI_FireEvent("ENCOUNTER_END", "123-1233", "EncounterEndBossName")
+			_G.GetUnitName.returns("SECRET")
+			WoWAPI_FireEvent("LOOT_READY")
+			assert.are.equal("EncounterEndBossName", addon.lootSlotInfo[1].boss)
+		end)
+	end)
+
 	describe("GetML", function()
 		local originalTestMode
 		local originalNnp
