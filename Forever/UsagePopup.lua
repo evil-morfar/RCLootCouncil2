@@ -77,7 +77,7 @@ LibDialog:Register("RCLOOTCOUNCIL_CONFIRM_USAGE", {
 				end
 				if lootMethod ~= (addon:GetLootMethod()) then
 					addon.Log:D("Setting lootmethod to", lootMethod, selected)
-					C_PartyInfo.SetLootMethod(lootMethod, selected)
+					addon.Log:D("SetLootMethod:", C_PartyInfo.SetLootMethod(lootMethod, selected))
 				end
 				local db = addon:Getdb()
 				if db.autoAward and GetLootThreshold() ~= 2 and GetLootThreshold() > db.autoAwardLowerThreshold then
