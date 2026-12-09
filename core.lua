@@ -702,6 +702,7 @@ end)
 -- Update the recentTradableItem by link, if it is in bag and tradable.
 -- Except when the item has been auto group looted.
 function RCLootCouncil:UpdateAndSendRecentTradableItem(info, count)
+	if info.skipTradableCheck then return end
 	local index = tIndexOf(itemsBeingGroupLooted, info.link)
 	if index then
 		-- Remove from list in case we get future similar items.
@@ -1799,6 +1800,9 @@ function RCLootCouncil:OnEvent(event, ...)
 		if not IsInInstance() then return end -- Don't do anything out of instances
 		if GetNumLootItems() <= 0 then return end -- In case when function rerun, loot window is closed.
 		self.lootOpen = true
+		local boss = GetUnitName("target")
+		-- Patch 12.0.0: The target's name can be secret, and secrets can't be sent in comms.
+		if self.Utils:IsSecretValue(boss) then boss = self.bossName end
 		for i = 1, GetNumLootItems() do
 			if LootSlotHasItem(i) then
 				local texture, name, quantity, currencyID, quality = GetLootSlotInfo(i)
@@ -1816,7 +1820,7 @@ function RCLootCouncil:OnEvent(event, ...)
 							quantity = quantity,
 							quality = quality,
 							guid = guid, -- Boss GUID
-							boss = (GetUnitName("target")),
+							boss = boss,
 							autoloot = select(1, ...),
 						}
 					end

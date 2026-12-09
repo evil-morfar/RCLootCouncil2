@@ -46,9 +46,10 @@
 ---@field quantity number Quantity of the item
 ---@field quality number Quality of the item
 ---@field guid string Boss GUID
----@field boss string Boss name
+---@field boss? string Boss name
 ---@field autoloot boolean Whether the item was autolooted
 ---@field isLooted? boolean Whether the item has been looted
+---@field skipTradableCheck? boolean Whether to skip the tradable check for this item
 
 ---@class HistoryDataRow
 ---@field data string YYYY/MM/DD
