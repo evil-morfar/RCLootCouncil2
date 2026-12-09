@@ -5,7 +5,6 @@
 - *Fixed issue with detecting changing item links when start ML session.*
 - *Fixed issue with boss names being secrets - thanks `velipekkaosterman` (#284).*
 
-
 # 3.26.1
 
 Updated for patch 12.1.7
