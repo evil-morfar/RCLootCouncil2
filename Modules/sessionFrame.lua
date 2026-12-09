@@ -233,14 +233,16 @@ function RCSessionFrame:GetFrame()
 				local lootInfo = addon.lootSlotInfo[lt.lootSlot]
 				if lootInfo then lootInfo.skipTradableCheck = true end
 				ml:GiveLoot(lt.lootSlot, addon.player:GetName(), function(awarded, cause)
-					if not awarded then return ml:PrintLootErrorMsg(cause, lt.lootSlot, lt.link, addon.player:GetName()) or
-						false end
+                    if not awarded then
+                        return ml:PrintLootErrorMsg(cause, lt.lootSlot, lt.link, addon.player:GetName())
+						or false
+                    end
+					lt.owner = addon.player:GetName()
+					lt.lootSlot = nil
 					addon.ItemStorage:WatchForItemInBags(lt.link, function(item)
 						item.type = "temp"
-						lt.lootSlot = nil
 						lt.bagged = item
-						lt.owner = addon.player
-						if item.link == ml.lootTable[#ml.lootTable].link then
+						if addon:ItemIsItem(item.link, ml.lootTable[#ml.lootTable].link) then
 							ml:StartSession()
 							self:Disable()
 						end

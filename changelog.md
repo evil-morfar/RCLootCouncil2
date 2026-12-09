@@ -1,3 +1,9 @@
+# 3.26.2
+
+## Bugfixes
+
+- *Fixed issue with item detection when using manual trade.*
+
 # 3.26.1
 
 Updated for patch 12.1.7
