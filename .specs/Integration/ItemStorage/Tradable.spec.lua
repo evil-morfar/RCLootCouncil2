@@ -15,10 +15,11 @@ describe("#Integration #ItemStorage #Tradable", function()
 		Comms:Subscribe(addon.PREFIXES.MAIN, "n_t", s)
 		return s
 	end
-	local function DoLootDrop(i)
+	local function DoLootDrop(i, skipTradableCheck)
 		addon.Require("Utils.GroupLoot").OnLootRoll(private.items[i], 1, 0)
 		_ADVANCE_TIME(1)
 		WoWAPI_FireEvent("LOOT_READY")
+		if skipTradableCheck then addon.lootSlotInfo[i].skipTradableCheck = true end
 		WoWAPI_FireEvent("LOOT_SLOT_CLEARED", i)
 		_ADVANCE_TIME(2)
 	end
@@ -37,6 +38,12 @@ describe("#Integration #ItemStorage #Tradable", function()
 		assert.spy(s).was_called(1)
 		assert.spy(s).was_called_with(match.is_table(), player1, "tradable", "WHISPER")
 		assert.spy(s).was_not_called_with(match.is_table(), player1, "n_t", "WHISPER")
+	end)
+
+	it("should not process items explicitly looted for manual trade", function()
+		local s = CreateSpy()
+		DoLootDrop(2, true)
+		assert.spy(s).was_not_called()
 	end)
 
 	it("should not send any messages when item isn't found", function()

@@ -702,6 +702,7 @@ end)
 -- Update the recentTradableItem by link, if it is in bag and tradable.
 -- Except when the item has been auto group looted.
 function RCLootCouncil:UpdateAndSendRecentTradableItem(info, count)
+	if info.skipTradableCheck then return end
 	local index = tIndexOf(itemsBeingGroupLooted, info.link)
 	if index then
 		-- Remove from list in case we get future similar items.

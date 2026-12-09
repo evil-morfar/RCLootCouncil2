@@ -49,6 +49,7 @@
 ---@field boss string Boss name
 ---@field autoloot boolean Whether the item was autolooted
 ---@field isLooted? boolean Whether the item has been looted
+---@field skipTradableCheck? boolean Whether to skip the tradable check for this item
 
 ---@class HistoryDataRow
 ---@field data string YYYY/MM/DD

@@ -230,6 +230,8 @@ function RCSessionFrame:GetFrame()
 		elseif self.mlLootToPlayer and addon.GetLootMethod() == Enum.LootMethod.Masterlooter then
 			-- Loot all items and store them as "temp"
 			for _, lt in ipairs(ml.lootTable) do
+				local lootInfo = addon.lootSlotInfo[lt.lootSlot]
+				if lootInfo then lootInfo.skipTradableCheck = true end
 				ml:GiveLoot(lt.lootSlot, addon.player:GetName(), function(awarded, cause)
 					if not awarded then return ml:PrintLootErrorMsg(cause, lt.lootSlot, lt.link, addon.player:GetName()) or
 						false end
