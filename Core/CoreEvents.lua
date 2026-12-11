@@ -1,5 +1,5 @@
 --- File containing events registered by Core.lua
--- Implementing this in a seperate file allows modifications before subscribing #Classic.
+-- Implementing this in a separate file allows modifications before subscribing #Classic.
 
 --- @class RCLootCouncil
 local addon = select(2, ...)
