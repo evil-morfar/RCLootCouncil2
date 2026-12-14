@@ -228,26 +228,39 @@ function RCSessionFrame:GetFrame()
 				end)
 			end
 		elseif self.mlLootToPlayer and addon.GetLootMethod() == Enum.LootMethod.Masterlooter then
-			-- Loot all items and store them as "temp"
+			local itemsToLoot = 0
 			for _, lt in ipairs(ml.lootTable) do
-				local lootInfo = addon.lootSlotInfo[lt.lootSlot]
-				if lootInfo then lootInfo.skipTradableCheck = true end
-				ml:GiveLoot(lt.lootSlot, addon.player:GetName(), function(awarded, cause)
-                    if not awarded then
-                        return ml:PrintLootErrorMsg(cause, lt.lootSlot, lt.link, addon.player:GetName())
-						or false
-                    end
-					lt.owner = addon.player:GetName()
-					lt.lootSlot = nil
-					addon.ItemStorage:WatchForItemInBags(lt.link, function(item)
-						item.type = "temp"
-						lt.bagged = item
-						if addon:ItemIsItem(item.link, ml.lootTable[#ml.lootTable].link) then
-							ml:StartSession()
-							self:Disable()
+				if lt.lootSlot then itemsToLoot = itemsToLoot + 1 end
+			end
+			if itemsToLoot == 0 then
+				ml:StartSession()
+				self:Disable()
+				return
+			end
+
+			-- Loot items with a loot slot and store them as "temp"
+			for _, lt in ipairs(ml.lootTable) do
+				if lt.lootSlot then
+					local lootInfo = addon.lootSlotInfo[lt.lootSlot]
+					if lootInfo then lootInfo.skipTradableCheck = true end
+					ml:GiveLoot(lt.lootSlot, addon.player:GetName(), function(awarded, cause)
+						if not awarded then
+							return ml:PrintLootErrorMsg(cause, lt.lootSlot, lt.link, addon.player:GetName())
+								or false
 						end
-					end, nil, 5)
-				end)
+						lt.owner = addon.player:GetName()
+						lt.lootSlot = nil
+						addon.ItemStorage:WatchForItemInBags(lt.link, function(item)
+							item.type = "temp"
+							lt.bagged = item
+							itemsToLoot = itemsToLoot - 1
+							if itemsToLoot == 0 then
+								ml:StartSession()
+								self:Disable()
+							end
+						end, nil, 5)
+					end)
+				end
 			end
 			return
 		else
