@@ -176,11 +176,11 @@ if [[ "$DRY_RUN" == false ]]; then
 fi
 
 # --------------------------------------------------
-# Restore original branch on exit
+# Branch restoration
 # --------------------------------------------------
 
 restore_branch() {
-    local EXIT_CODE=$?
+    local EXIT_CODE=0
 
     if [[ "$DRY_RUN" == false ]]; then
 
@@ -202,10 +202,18 @@ restore_branch() {
         fi
     fi
 
+    return "$EXIT_CODE"
+}
+
+restore_branch_on_exit() {
+    local EXIT_CODE=$?
+    trap - EXIT
+
+    restore_branch || EXIT_CODE=1
     exit "$EXIT_CODE"
 }
 
-trap restore_branch EXIT
+trap restore_branch_on_exit EXIT
 
 # --------------------------------------------------
 # Deployment
@@ -252,6 +260,8 @@ success "Tag created."
 info "Pushing tag ${TAG}..."
 run git push origin "$TAG"
 success "Tag pushed."
+
+restore_branch
 
 echo ""
 success "Deployment of ${TAG} completed successfully!"
