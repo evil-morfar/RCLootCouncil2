@@ -6,11 +6,18 @@ dofile(".specs/EmulatePlayerLogin.lua")
 describe("#Forever #SessionFrame", function()
 	local L = LibStub("AceLocale-3.0"):GetLocale("RCLootCouncil")
 	local SF = addon:GetModule("RCSessionFrame")
+	local ML = addon:GetActiveModule("masterlooter")
 	local originalGetLootMethod
+	local originalLootSlotInfo
+	local originalHasReceivedCouncil
+	local originalLootTable
 
 	before_each(function()
 		addon.db:ResetDB()
 		originalGetLootMethod = addon.GetLootMethod
+		originalLootSlotInfo = addon.lootSlotInfo
+		originalHasReceivedCouncil = addon.hasReceivedCouncil
+		originalLootTable = ML.lootTable
 		SF:Enable()
 		SF.frame = nil
 		SF.lastLootMethod = nil
@@ -19,6 +26,9 @@ describe("#Forever #SessionFrame", function()
 
 	after_each(function()
 		addon.GetLootMethod = originalGetLootMethod
+		addon.lootSlotInfo = originalLootSlotInfo
+		addon.hasReceivedCouncil = originalHasReceivedCouncil
+		ML.lootTable = originalLootTable
 		if SF.frame then
 			SF.frame:Hide()
 			SF.frame = nil
@@ -138,5 +148,57 @@ describe("#Forever #SessionFrame", function()
 		SF.mlLootToPlayer = false
 		SF:Update()
 		assert.is_false(frame.manualTradeToggle:GetChecked())
+	end)
+
+	it("starts a manual-only session without trying to loot the added item", function()
+		addon.GetLootMethod = function() return Enum.LootMethod.Masterlooter end
+		addon.hasReceivedCouncil = true
+		local frame = SF:GetFrame()
+		SF.frame = frame
+		SF.mlLootToPlayer = true
+		addon.lootSlotInfo = {}
+		ML.lootTable = { { link = "item:12345" } }
+
+		local sGiveLoot = spy.on(ML, "GiveLoot")
+		local sStartSession = stub(ML, "StartSession")
+		local sPrintLootErrorMsg = stub(ML, "PrintLootErrorMsg")
+		frame.startBtn:GetScript("OnClick")(frame.startBtn)
+		sGiveLoot:revert()
+		sStartSession:revert()
+		sPrintLootErrorMsg:revert()
+
+		assert.spy(sGiveLoot).was_not.called()
+		assert.spy(sPrintLootErrorMsg).was_not.called()
+		assert.spy(sStartSession).was.called()
+	end)
+
+	it("skips manually added items when looting boss items for a session", function()
+		addon.GetLootMethod = function() return Enum.LootMethod.Masterlooter end
+		addon.hasReceivedCouncil = true
+		local frame = SF:GetFrame()
+		SF.frame = frame
+		SF.mlLootToPlayer = true
+		addon.lootSlotInfo = { [1] = {} }
+		ML.lootTable = {
+			{ link = "item:12345", lootSlot = 1 },
+			{ link = "item:67890" },
+		}
+
+		local lootCalls = {}
+		local sGiveLoot = stub(ML, "GiveLoot", function(_, slot, _, callback)
+			lootCalls[#lootCalls + 1] = { slot = slot }
+			callback(true)
+		end)
+		local sWatchForItemInBags = stub(addon.ItemStorage, "WatchForItemInBags", function(_, link, onFound)
+			onFound({ link = link })
+		end)
+		local sStartSession = stub(ML, "StartSession")
+		frame.startBtn:GetScript("OnClick")(frame.startBtn)
+		sGiveLoot:revert()
+		sWatchForItemInBags:revert()
+		sStartSession:revert()
+
+		assert.same({ { slot = 1 } }, lootCalls)
+		assert.spy(sStartSession).was.called()
 	end)
 end)
