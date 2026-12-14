@@ -1,3 +1,5 @@
+# 3.26.3
+
 ## Bugfixes
 
 - *"Manual Trade" no longer errors with manually added items.*
