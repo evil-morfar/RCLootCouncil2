@@ -86,13 +86,16 @@ end
 function TradeUI:Show(forceShow)
    addon.Log:d("TradeUI:Show()", forceShow)
    self.frame = self:GetFrame()
-   update_targets_timer = self:ScheduleRepeatingTimer(function() self.frame.st:Refresh() end, UPDATE_TIME_INTERVAL)
+   if not update_targets_timer then
+      update_targets_timer = self:ScheduleRepeatingTimer(function() self.frame.st:Refresh() end, UPDATE_TIME_INTERVAL)
+   end
    self:Update(forceShow)
 end
 
 function TradeUI:Hide()
    addon.Log:d("TradeUI:Hide()")
    self:CancelTimer(update_targets_timer)
+   update_targets_timer = nil
    if self.frame then
       self.frame:Hide()
    end
@@ -297,6 +300,7 @@ end
 
 function TradeUI:OnEvent_TRADE_CLOSED (event, ...)
    self.isTrading = false
+   self.lastAttemptedTradeTarget = nil
    wipe(self.itemsInTradeWindow)
 end
 
@@ -387,7 +391,7 @@ local function addItemToTradeWindow (tradeBtn, Item)
 		ClickTradeButton(tradeBtn)
 		tinsert(TradeUI.itemsInTradeWindow, {container = c, slot = s})
 	else -- Shouldn't happen
-		return addon.Log:E("TradeUI", "Item link mismatch", containerInfo.hyperlink, Item.link)
+		return addon.Log:E("TradeUI", "Item link mismatch", containerInfo and containerInfo.hyperlink, Item.link)
 	end
 end
 

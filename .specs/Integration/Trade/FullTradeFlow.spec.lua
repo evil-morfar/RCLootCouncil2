@@ -25,6 +25,25 @@ describe("#Integration #Trade #FullTradeFlow", function()
 		WoWAPI_FireEvent("TRADE_CLOSED")
 	end)
 
+	it("does not keep a previous recipient after a trade closes", function()
+		addon.TradeUI.lastAttemptedTradeTarget = "Player1-Realm1"
+
+		WoWAPI_FireEvent("TRADE_CLOSED")
+
+		assert.is_nil(addon.TradeUI.lastAttemptedTradeTarget)
+	end)
+
+	it("keeps only one refresh timer when shown repeatedly", function()
+		addon.TradeUI:Hide()
+		local scheduleSpy = spy.on(addon.TradeUI, "ScheduleRepeatingTimer")
+
+		addon.TradeUI:Show(true)
+		addon.TradeUI:Show(true)
+		addon.TradeUI:Hide()
+
+		assert.spy(scheduleSpy).was_called(1)
+	end)
+
 	it("should perform a full trade flow", function()
 		-- Get an item
 		local itemString = _G.Items_Array[1]
