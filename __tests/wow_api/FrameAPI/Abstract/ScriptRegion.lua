@@ -17,6 +17,9 @@ local objectMethods = {
 		end
 	end,
 	Hide = function(self) self.isShown = false end,
+	SetShown = function(self, shown)
+		if shown then self:Show() else self:Hide() end
+	end,
 	IsShown = function(self) return self.isShown end,
 	SetHeight = function(self, val) self.height = val end,
 	GetHeight = function(self) return self.height end,
@@ -70,7 +73,6 @@ local noopMethods = {
 	"SetParent",
 	"SetPassThroughButtons",
 	"SetScript",
-	"SetShown",
 	"Show",
 	"AdjustPointsOffset",
 	"ClearAllPoints",

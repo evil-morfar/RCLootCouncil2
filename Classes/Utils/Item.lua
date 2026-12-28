@@ -43,6 +43,18 @@ function Item:GetItemNameFromLink(link)
 	return strmatch(link or "", "%[(.+)%]")
 end
 
+--- Use the current client's item name for saved links while preserving their hyperlink data.
+---@param link ItemLink?
+---@return ItemLink?
+function Item:GetDisplayLink(link)
+	if not link or not link:find("|Hitem:", 1, true) then return link end
+	local name = C_Item.GetItemInfo(link)
+	if not name then return link end
+	return (link:gsub("(|h%[).-(%]|h)", function(open, close)
+		return open .. name .. close
+	end, 1))
+end
+
 ---@param link ItemLink|ItemString
 function Item:GetItemIDFromLink(link)
 	return tonumber(strmatch(link or "", "item:(%d+):?"))

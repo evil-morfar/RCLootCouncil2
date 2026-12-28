@@ -251,6 +251,26 @@ addon.defaults = {
 				border = "Blizzard Dialog",
 				background = "Blizzard Garrison Background 3",
 			},
+			nofame = {
+				name = "NOFAME",
+				flat = true, -- Also restyles the buttons
+				background = "Solid",
+				border = "Pixel",
+				edgeSize = 2,
+				insets = 2,
+				bgColor = { 0.06, 0.06, 0.08, 0.97, },
+				borderColor = { 0.3, 0.3, 0.36, 1, },
+				titleColor = { 1, 0.82, 0, 1, },
+				scrollTable = {
+					background = "Solid",
+					border = "Pixel",
+					tileSize = 16,
+					edgeSize = 2,
+					insets = { left = 2, right = 2, top = 2, bottom = 2, },
+					bgColor = { 0.1, 0.1, 0.13, 1, },
+					borderColor = { 0.22, 0.22, 0.27, 1, },
+				},
+			},
 			forever = {
 				bgColor = { 0.33,0.85,1,1,},
 				edgeSize = 16,
@@ -305,3 +325,4 @@ addon.defaults = {
 -- Register Libst default background
 local lsm = LibStub("LibSharedMedia-3.0")
 lsm:Register(lsm.MediaType.BACKGROUND, "ChatFrameBackground", "Interface\\ChatFrame\\ChatFrameBackground")
+lsm:Register(lsm.MediaType.BORDER, "Pixel", "Interface\\Buttons\\WHITE8X8")

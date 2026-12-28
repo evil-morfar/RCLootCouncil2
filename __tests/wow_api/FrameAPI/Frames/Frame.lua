@@ -104,7 +104,6 @@ local noopMethods = {
 	"SetResizable",
 	"SetResizeBounds",
 	"SetScale",
-	"SetShown",
 	"SetToplevel",
 	"SetUserPlaced",
 	"StartMoving",

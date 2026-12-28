@@ -156,6 +156,7 @@ function Object:CreateTitleFrame(parent, name, title, width)
 
 	tf.Update = function(_, activeSkin)
 		self:SetupBackdrop(tf, activeSkin, true, 128)
+		text:SetTextColor(unpack(activeSkin.titleColor or { 1, 1, 1, 1, }))
 	end
 	parent.title = tf
 end
@@ -168,7 +169,7 @@ end
 function Object:SetupBackdrop(frame, skin, tile, tileSize)
 	tileSize = skin.tileSize or tileSize or 64
 	local edgeSize = skin.edgeSize or 12
-	local insets = 2
+	local insets = skin.insets or 2
 	if skin.border == "None" or skin.border == "" then
 		insets = 0
 	end

@@ -1,6 +1,29 @@
-sv_to_process.lua
-luacov.report.out
+# Credenciales y datos locales
 .env
+.env.*
+!.env.example
+sv_to_process.lua
+/tools/wcl_sync/.cache/
+/tools/wcl_sync/guild_data.txt
+
+# Paquetes y archivos generados
+/dist/
+/.release/
+/*.zip
+__pycache__/
+*.pyc
+*.log
+*.bak
+*.tmp
+luacov.report.out
+
+# Imágenes retiradas del addon original
+/Media/logo.tga
+/Media/rc_banner.tga
+
+# Entorno local
+.DS_Store
+Thumbs.db
 .VSCodeCounter
 .debug
 GEMINI.md

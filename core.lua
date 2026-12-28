@@ -248,6 +248,7 @@ function RCLootCouncil:OnInitialize()
 
 	-- init db
 	self.db = LibStub("AceDB-3.0"):New("RCLootCouncilDB", self.defaults, true)
+	self.db.global.nofameLanguage = nil -- Remove the former NOFAME-only language override.
 	local numLogs = self.tVersion and 2 * self.db.global.logMaxEntries or self.db.global.logMaxEntries
 	local UtilsLog = self.Require "Utils.Log"
 	UtilsLog:InitLogging(self.db.global.log, numLogs)
@@ -317,9 +318,9 @@ function RCLootCouncil:OnEnable()
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("RCLootCouncil", function() return self:OptionsTable() end)
 
 	-- add it to blizz options
-	self.optionsFrame = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("RCLootCouncil", "RCLootCouncil", nil, "settings")
-	self.optionsFrame.ml = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("RCLootCouncil", "Master Looter",
-	                                                                       "RCLootCouncil", "mlSettings")
+	local configDialog = LibStub("AceConfigDialog-3.0")
+	self.optionsFrame = configDialog:AddToBlizOptions("RCLootCouncil", self.DISPLAY_NAME, nil, "settings")
+	self.optionsFrame.ml = configDialog:AddToBlizOptions("RCLootCouncil", "Master Looter", self.DISPLAY_NAME, "mlSettings")
 	self.playersData = playersData -- Make it globally available
 
 	self:ScheduleTimer("InitItemStorage", 5, self) -- Delay to have a better change of getting correct item info
@@ -2190,6 +2191,31 @@ end
 	}
 }
 ]]
+local spanishHistoryResponses = {
+	["desencantar"] = "Disenchant",
+	["banco"] = "Banking",
+	["gratis"] = "Free",
+	["mejora menor"] = "Minor Upgrade",
+	["especializacion principal / necesidad"] = "Mainspec/Need",
+	["especialización principal / necesidad"] = "Mainspec/Need",
+	["especializacion secundaria / codicia"] = "Offspec/Greed",
+	["especialización secundaria / codicia"] = "Offspec/Greed",
+	["especprimaria/necesidad"] = "Mainspec/Need",
+	["especsecundaria/codicia"] = "Offspec/Greed",
+	["interesado"] = "Interested",
+	["pasar"] = "Pass",
+}
+
+--- Display stock responses saved by the Spanish client using their English labels.
+--- Custom responses and saved history keep their original text.
+function RCLootCouncil:GetHistoryDisplayResponse(text)
+	local locale = GetLocale()
+	if text and (locale == "enUS" or locale == "enGB") then
+		return spanishHistoryResponses[text:lower()] or text
+	end
+	return text
+end
+
 local lootDBStatistics
 function RCLootCouncil:GetLootDBStatistics()
 	self.Log:d("GetLootDBStatistics()")
@@ -2215,7 +2241,7 @@ function RCLootCouncil:GetLootDBStatistics()
 						numTokens[entry.instance] = numTokens[entry.instance] + 1
 					end
 					count[id] = count[id] and count[id] + 1 or 1
-					responseText[id] = responseText[id] and responseText[id] or entry.response
+					responseText[id] = responseText[id] or self:GetHistoryDisplayResponse(entry.response)
 					if (not color[id] or tCompare(color[id], {1, 1, 1, 1})) and (entry.color and #entry.color ~= 0) then -- If it's not already added
 						color[id] = #entry.color ~= 0 and #entry.color == 4 and entry.color or {1, 1, 1, 1}
 					end

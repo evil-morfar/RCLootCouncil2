@@ -12,16 +12,18 @@ function addon:IsCorrectVersion() return WOW_PROJECT_ID == WOW_PROJECT_CAMELOT e
 function addon:Getdb() return addon.db.profile end
 
 -- Retail version uses EJ_ stuff which isn't available in Forever.
-function addon:Test(num, fullTest, trinketTest)
+function addon:Test(num, fullTest, trinketTest, demoItem)
 	self.Log:d("Test", num)
 	local testItems = {
 		284716, 279260, 279259, 279262, 279261, 279273, 21395, 12640, 279253, 279246, 18713, 18608, 19169, 19323, 250599, 252605, 280304, 252485, 18168, 17193, 873, 21134, 272851, 22383, 18821, 252484, 252483, 8708, 279266, 252561, 252604, 279265, 19147, 19168, 18609, 240993, 871, 9372, 18876, 14152, 279255, 279269, 14153, 272108, 272105, 276540, 271959, 22384, 227810,
 	}
-	local items = {};
-	-- pick "num" random items
-	for i = 1, num do -- luacheck: ignore
-		local j = math.random(1, #testItems)
-		tinsert(items, testItems[j])
+	local items = {}
+	if demoItem then
+		items[1] = demoItem
+	else
+		for _ = 1, num do
+			tinsert(items, testItems[math.random(1, #testItems)])
+		end
 	end
 	self.testMode = true;
 	self.isMasterLooter, self.masterLooter = self:GetML()
@@ -35,7 +37,7 @@ function addon:Test(num, fullTest, trinketTest)
 	-- Call ML module and let it handle the rest
 	self:CallModule("masterlooter")
 	self:GetActiveModule("masterlooter"):NewML(self.masterLooter)
-	self:GetActiveModule("masterlooter"):Test(items)
+	self:GetActiveModule("masterlooter"):Test(items, demoItem ~= nil)
 end
 
 local noCache = { "player", "npc", "target", }

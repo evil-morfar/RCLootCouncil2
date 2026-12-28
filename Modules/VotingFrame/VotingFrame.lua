@@ -44,7 +44,7 @@ local ItemUtils = addon.Require "Utils.Item"
 local CommsRestrictions = addon.Require "Services.CommsRestrictions"
 
 local ROW_HEIGHT = 20;
-local NUM_ROWS = 15;
+local NUM_ROWS = 20;
 local db
 local session = 1                        -- The session we're viewing - see :GetCurrentSession()
 local lootTable = {}                     -- Table containing all data, lib-st cells pulls data from this
@@ -74,9 +74,15 @@ function RCVotingFrame:OnInitialize()
 	defaultScrollTableData = {
 		{ name = "",                 DoCellUpdate = RCVotingFrame.SetCellClass,    colName = "class",    sortnext = "name",     width = 20, },                  -- 1 Class
 		{ name = _G.NAME,            DoCellUpdate = RCVotingFrame.SetCellName,     colName = "name",     defaultsort = 1,       width = 120, },                 -- 2 Candidate Name
-		{ name = _G.RANK,            DoCellUpdate = RCVotingFrame.SetCellRank,     colName = "rank",     sortnext = "response", width = 95,       comparesort = GuildRankSort, }, -- 3 Guild rank
-		{ name = _G.ROLE,            DoCellUpdate = RCVotingFrame.SetCellRole,     colName = "role",     sortnext = "response", width = 55, },                  -- 4 Role
-		{ name = L["Response"],      DoCellUpdate = RCVotingFrame.SetCellResponse, colName = "response", sortnext = "roll",     width = 240,      comparesort = ResponseSort, }, -- 5 Response
+		{ name = _G.RANK,            DoCellUpdate = RCVotingFrame.SetCellRank,     colName = "rank",     sortnext = "response", width = 85,       comparesort = GuildRankSort, }, -- 3 Guild rank
+		{ name = L["Response"],      DoCellUpdate = RCVotingFrame.SetCellResponse, colName = "response", sortnext = "roll",     width = 160,      comparesort = ResponseSort, }, -- 5 Response
+		-- See Insights.lua for these
+		{ name = "Score",            DoCellUpdate = RCVotingFrame.SetCellScore,    colName = "score",    sortnext = "response", width = 55,       align = "CENTER", comparesort = RCVotingFrame.ScoreSort, },
+		{ name = "BiS",              DoCellUpdate = RCVotingFrame.SetCellBis,      colName = "bis",      width = 45,            align = "CENTER", comparesort = RCVotingFrame.CreateInfoSort("isBis"), },
+		{ name = "Parse",            DoCellUpdate = RCVotingFrame.SetCellParse,    colName = "parse",    width = 45,            align = "CENTER", comparesort = RCVotingFrame.CreateInfoSort("parse"), },
+		{ name = "Att.",             DoCellUpdate = RCVotingFrame.SetCellAttendance, colName = "attendance", width = 45,        align = "CENTER", comparesort = RCVotingFrame.CreateInfoSort("attendance"), },
+		{ name = "Cons.",            DoCellUpdate = RCVotingFrame.SetCellConsumables, colName = "consumables", width = 45,      align = "CENTER", comparesort = RCVotingFrame.CreateInfoSort("consumables"), },
+		{ name = "Items",            DoCellUpdate = RCVotingFrame.SetCellRecentItems, colName = "recentItems", width = 45,      align = "CENTER", comparesort = RCVotingFrame.CreateInfoSort("recentItems"), },
 		{ name = _G.ITEM_LEVEL_ABBR, DoCellUpdate = RCVotingFrame.SetCellIlvl,     colName = "ilvl",     sortnext = "diff",     width = 45, },                  -- 6 Total ilvl
 		{ name = L["Diff"],          DoCellUpdate = RCVotingFrame.SetCellDiff,     colName = "diff",     width = 40, },                                         -- 7 ilvl difference
 		{ name = L["g1"],            DoCellUpdate = RCVotingFrame.SetCellGear,     colName = "gear1",    sortnext = "response", width = 20,       align = "CENTER", }, -- 8 Current gear 1
@@ -304,7 +310,7 @@ function RCVotingFrame:ReceiveLootTable(lt)
 	end
 
 	if not addon.enabled then return end -- We just want things ready
-	if db.autoOpen then
+	if db.autoOpen or (lootTable[1] and lootTable[1].nofameDemo) then
 		self:Show()
 	else
 		addon:Print(L["A new session has begun, type '/rc open' to open the voting frame."])
@@ -399,6 +405,7 @@ function RCVotingFrame:SetupSession(session, t)
 	for name in addon:GroupIterator() do
 		self:SetupCandidate(t, name, "ANNOUNCED")
 	end
+	addon.Require "Services.VotingDemo":Populate(session, t)
 
 	-- Init session toggle
 	sessionButtons[session] = self:UpdateSessionButton(session, t.texture, t.link, t.awarded)
@@ -419,7 +426,7 @@ function RCVotingFrame:Setup(table)
 	session = 1
 	self.frame.st:SetData(self:BuildSTRows())
 	self:SwitchSession(session)
-	if addon.isMasterLooter and db.autoAddRolls then
+	if addon.isMasterLooter and db.autoAddRolls and not (lootTable[1] and lootTable[1].nofameDemo) then
 		self:DoAllRandomRolls()
 	end
 end
@@ -949,6 +956,7 @@ function RCVotingFrame:Update(forceUpdate)
 	if not self.frame then return end                                                              -- No updates when it doesn't exist
 	if not lootTable[session] then return addon.Log:D("VotingFrame:Update() without lootTable!!") end -- No updates if lootTable doesn't exist.
 	noUpdateTimeRemaining = MIN_UPDATE_INTERVAL
+	self:UpdateInsights()
 	self.frame.st:SortData()
 	self.frame.st:SortData() -- It appears that there is a bug in lib-st that only one SortData() does not use the "sortnext" to correct sort the rows.
 	-- update awardString
@@ -982,7 +990,7 @@ function RCVotingFrame:Update(forceUpdate)
 		else
 			self.frame.abortBtn:SetText(_G.CLOSE)
 		end
-		self.frame.disenchant:Show()
+		self.frame.disenchant:SetShown(not lootTable[session].nofameDemo)
 	else -- Non-MLs:
 		self.frame.abortBtn:SetText(_G.CLOSE)
 		self.frame.disenchant:Hide()
@@ -1053,11 +1061,11 @@ function RCVotingFrame:SwitchSession(s)
 
 	self:UpdateSessionButtons()
 
-	-- Since we switched sessions, we want to sort by response
+	-- Since we switched sessions, we want to sort by score
 	local j = 1
 	for i in ipairs(self.frame.st.cols) do
 		self.frame.st.cols[i].sort = nil
-		if self.frame.st.cols[i].colName == "response" then j = i end
+		if self.frame.st.cols[i].colName == "score" then j = i end
 	end
 	self.frame.st.cols[j].sort = 1
 	FauxScrollFrame_OnVerticalScroll(self.frame.st.scrollframe, 0, self.frame.st.rowHeight,
@@ -1087,6 +1095,13 @@ function RCVotingFrame:BuildSTRows()
 		}
 		i = i + 1
 	end
+	if lootTable[1] and lootTable[1].nofameDemo then
+		for name, candidate in pairs(lootTable[1].candidates) do
+			if candidate.simulated then
+				tinsert(rows, { name = name, cols = self:BuildSTCols(), })
+			end
+		end
+	end
 	return rows
 end
 
@@ -1112,7 +1127,8 @@ function RCVotingFrame:UpdateMoreInfo(row, data)
 	local tip = self.frame.moreInfo -- shortening
 	tip:SetOwner(self.frame.content, "ANCHOR_TOPRIGHT")
 
-	tip:AddLine(addon:GetClassIconAndColoredName(name, 16))
+	tip:AddLine(self:GetInsightCandidateName(name, 16))
+	self:AddInsights(tip, name)
 	if moreInfoData and moreInfoData[name] then
 		local r, g, b
 		tip:AddLine(L["Latest item(s) won"])
@@ -1123,7 +1139,7 @@ function RCVotingFrame:UpdateMoreInfo(row, data)
 				classID == Enum.ItemClass.Miscellaneous and invertedEnumMiscellaneousSubclass[subClassID]
 				or itemType
 			if v[3] then r, g, b = unpack(v[3], 1, 3) end
-			tip:AddDoubleLine(locationText .. " " .. v[1], v[2], 1, 1, 1, r or 1, g or 1, b or 1)
+			tip:AddDoubleLine(locationText .. " " .. ItemUtils:GetDisplayLink(v[1]), v[2], 1, 1, 1, r or 1, g or 1, b or 1)
 		end
 		tip:AddLine(" ") -- spacer
 		tip:AddLine(_G.TOTAL)
@@ -1161,7 +1177,7 @@ function RCVotingFrame:UpdateMoreInfo(row, data)
 			for _, entry in ipairs(awardHistory[wname]) do
 				local ilvl = select(4, C_Item.GetItemInfo(entry.lootWon))
 				local player = Player:Get(wname)
-				tip:AddDoubleLine(addon:GetClassIconAndColoredName(player), entry.response .. " |cffffffffilvl: " .. ilvl,
+				tip:AddDoubleLine(addon:GetClassIconAndColoredName(player), addon:GetHistoryDisplayResponse(entry.response) .. " |cffffffffilvl: " .. ilvl,
 					1, 1, 1, unpack(entry.color, 1, 3))
 			end
 		end
@@ -1178,8 +1194,8 @@ function RCVotingFrame:GetFrame()
 	addon.Log:D("Creating RCVotingFrame")
 	-- Container and title
 	---@class DefaultRCLootCouncilFrame : RCFrame
-	local f = addon.UI:NewNamed("RCFrame", UIParent, "DefaultRCLootCouncilFrame", L["RCLootCouncil Voting Frame"], 250,
-		410)
+	local f = addon.UI:NewNamed("RCFrame", UIParent, "DefaultRCLootCouncilFrame", addon.DISPLAY_NAME, 250,
+		510)
 	-- Scrolling table
 	function f.UpdateSt()
 		if f.st then -- It might already be created, so just update the cols
@@ -1191,6 +1207,11 @@ function RCVotingFrame:GetFrame()
 		st.frame:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 10, 10)
 		st:RegisterEvents({
 			["OnClick"] = function(rowFrame, cellFrame, data, cols, row, realrow, column, table, button, ...)
+				local candidate = row and lootTable[session].candidates[data[realrow].name]
+				if candidate and candidate.simulated then
+					if button == "LeftButton" then self:UpdateMoreInfo(realrow, data) end
+					return true
+				end
 				if button == "RightButton" and row then
 					menuFrame.name = data[realrow].name
 					MSA_ToggleDropDownMenu(1, nil, menuFrame, cellFrame, 0, 0);
@@ -1356,6 +1377,8 @@ function RCVotingFrame:GetFrame()
 	--b4:SetNormalTexture("Interface\\Icons\\INV_Enchant_Disenchant")
 --	b4:Hide() -- hidden by default
 	f.disenchant = b4
+
+	self:CreateInsightWidgets(f)
 
 	-- Number of votes
 	local rf = CreateFrame("Frame", nil, f.content)
@@ -1787,7 +1810,7 @@ end
 
 function RCVotingFrame.SetCellVote(rowFrame, frame, data, cols, row, realrow, column, fShow, table, ...)
 	local name = data[realrow].name
-	if not active or lootTable[session].awarded then -- Don't show the vote button if awarded or not active
+	if not active or lootTable[session].awarded or lootTable[session].candidates[name].simulated then
 		if frame.voteBtn then
 			frame.voteBtn:Hide()
 		end
@@ -1888,16 +1911,19 @@ function RCVotingFrame.filterFunc(table, row)
 		end
 	end
 
-	if rank and guildRanks[rank] then
-		if not db.modules["RCVotingFrame"].filters.ranks[guildRanks[rank]] then
+	local candidate = lootTable[session].candidates[name]
+	if not candidate.simulated then
+		if rank and guildRanks[rank] then
+			if not db.modules["RCVotingFrame"].filters.ranks[guildRanks[rank]] then
+				return false
+			end
+		elseif not db.modules["RCVotingFrame"].filters.ranks.notInYourGuild then
 			return false
 		end
-	elseif not db.modules["RCVotingFrame"].filters.ranks.notInYourGuild then
-		return false
 	end
 
-	local response = lootTable[session].candidates[row.name].response
-	if not db.modules["RCVotingFrame"].filters.showPlayersCantUseTheItem then
+	local response = candidate.response
+	if not candidate.simulated and not db.modules["RCVotingFrame"].filters.showPlayersCantUseTheItem then
 		local v = lootTable[session]
 		if addon.AutoPass:AutoPassCheck(v.link, v.equipLoc, v.typeID, v.subTypeID, v.classes, lootTable[session].candidates[row.name].class) then
 			return false

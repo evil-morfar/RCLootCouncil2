@@ -1,15 +1,12 @@
 ## Author: Potdisc
 ## Interface: 120107, 16001
 ## Interface-Forever: 16001
-## Notes: Interface for running a Loot Council v3.26.4
-## Title: RCLootCouncil
+## Notes: Guild fork of RCLootCouncil for WoW Forever, with Warcraft Logs data and loot recommendations.
+## Title: N O F A M E Loot Council
 ## Version: 3.26.4
 ## SavedVariables: RCLootCouncilDB, RCLootCouncilLootDB
 ## AllowLoadGameType: mainline
 ## OptionalDeps: LibStub, CallbackHandler-1.0, Ace3, lib-st, LibWindow-1.1, LibDialog-1.0, Simulationcraft
-## X-Curse-Project-ID: 39928
-## X-Wago-ID: 4N2m8ZGL
-## IconTexture: Interface\AddOns\RCLootCouncil\Media\logo
 ## Category-enUS: Loot
 ## Category-deDE: Beute
 ## Category-esES: Botín
@@ -50,6 +47,11 @@ Classes\Services\Comms.lua
 # Classes\Services\SlashCommands.lua # NYI
 Classes\Data\MLDB.lua
 Classes\Services\SimCIntegration.lua
+Classes\Data\GuildData.lua
+Classes\Services\CandidateScore.lua
+Utils\BisData.lua
+Classes\Services\Recommendation.lua
+Classes\Services\GuildProfile.lua
 
 core.lua
 ml_core.lua

@@ -118,6 +118,9 @@ end
 --- @param entry? table Used to set data in a specific lootTable entry.
 --- @param boss? string Set to override boss name. Defaults to `RCLootCouncil.bossName`.
 function RCLootCouncilML:AddItem(item, bagged, slotIndex, owner, entry, boss)
+	if not entry and self.lootTable and self.lootTable[1] and self.lootTable[1].nofameDemo then
+		return addon:Print("Finish the current loot session before starting the demo.")
+	end
 	self.Log:d("AddItem", item, bagged, slotIndex, owner, entry, boss)
 	self:ScheduleTimer(addon.LogItemGUID, 2, addon, item)
 	if type(item) == "string" and item:find("|Hcurrency") then return end -- Ignore "Currency" item links
@@ -134,9 +137,9 @@ function RCLootCouncilML:AddItem(item, bagged, slotIndex, owner, entry, boss)
 		self.lootTable[#self.lootTable + 1] = entry
 		entry.attempts = 0
 	else
-		local attempts = entry.attempts -- Attempts should persist
+		local attempts, demo = entry.attempts, entry.nofameDemo
 		wipe(entry) -- Clear the entry. Don't use 'entry = {}' here to preserve table pointer.
-		entry.attempts = attempts
+		entry.attempts, entry.nofameDemo = attempts, demo
 	end
 
 	entry.bagged = bagged
@@ -250,6 +253,9 @@ end
 
 function RCLootCouncilML:StartSession()
 	self.Log("StartSession")
+	if self.lootTable[1] and self.lootTable[1].nofameDemo and IsInGroup() then
+		return addon:Print("Leave your group before starting the demo.")
+	end
 	-- Make sure we haven't started the session too fast
 	if Council:GetNum() == 0 then
 		addon:Print(L["Please wait a few seconds until all data has been synchronized."])
@@ -916,6 +922,12 @@ function RCLootCouncilML:Award(session, winner, response, reason, callback, ...)
 		end
 	end
 
+	if self.lootTable[session].nofameDemo then
+		awardFailed(session, winner, "test_mode", callback, responseText, ...)
+		addon:Print("Awards are disabled in the demo.")
+		return false
+	end
+
 	if self.lootTable[session].lootSlot and self.lootTable[session].bagged then -- For debugging purpose, addon bug if this happens, such values never exist at any time.
 		awardFailed(session, winner, "unlooted_in_bag", callback, responseText, ...)
 		addon:SessionError("Session "..session.." has unlooted item in the bag!?")
@@ -1381,10 +1393,16 @@ function RCLootCouncilML:EndSession()
 end
 
 -- Initiates a session with the items handed
-function RCLootCouncilML:Test(items)
-	-- Add the items
+function RCLootCouncilML:Test(items, demo)
+	local first = #self.lootTable + 1
 	for _, iName in ipairs(items) do
 		self:AddItem(iName)
+	end
+	-- Used only by our voting frame. GetLootTableForTransmit leaves this marker out.
+	if demo then
+		for index = first, #self.lootTable do
+			self.lootTable[index].nofameDemo = true
+		end
 	end
 	if db.autoStart then
 		addon:Print(L["Autostart isn't supported when testing"])

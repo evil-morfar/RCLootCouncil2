@@ -3,6 +3,8 @@
   <Script file = "versionCheck.lua" />
   <Script file = "VotingFrame/VotingFrame.lua" />
   <Script file = "VotingFrame/ColumnAPI.lua" />
+  <Script file = "VotingFrame/Insights.lua" />
+  <Script file = "VotingFrame/Demo.lua" />
   <Script file = "sessionFrame.lua" />
   <Script file = "options.lua" />
   <Script file = "History/lootHistory.lua" />
@@ -10,4 +12,6 @@
   <Script file = "History/SessionData.lua" />
   <Script file = "TradeUI.lua" />
   <Script file = "Sync.lua" />
+  <Script file = "GuildSync.lua" />
+  <Script file = "GuildOptions.lua" />
 </Ui>

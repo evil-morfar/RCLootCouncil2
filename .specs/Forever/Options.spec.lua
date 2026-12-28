@@ -12,6 +12,19 @@ describe("#Forever #Options", function()
 		options = addon:OptionsTable()
 	end)
 
+	it("identifies the NOFAME fork in the AddOns menu and its settings", function()
+		local displayName = "N O F A M E Loot Council"
+		local dialog = LibStub("AceConfigDialog-3.0")
+		local general = addon.optionsFrame
+		assert.are.equal(displayName, general.obj.label:GetText())
+		assert.are.equal(general.name, dialog.BlizOptionsIDMap[displayName])
+		assert.are.equal(general.name, addon.optionsFrame.ml.parent)
+		assert.are.equal(displayName, options.name)
+		assert.are.equal("Guild fork for WoW Forever", options.args.settings.args.fork.name)
+		assert.is_nil(options.args.settings.args.logo)
+		assert.is_truthy(options.args.settings.args.upstream.name():find("Based on RCLootCouncil ", 1, true))
+	end)
+
 	describe("removed options", function()
 		it("removes ambiguate option", function()
 			assert.is_nil(options.args.settings.args.generalSettingsTab.args.generalOptions.args.ambiguate)

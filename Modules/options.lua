@@ -260,7 +260,7 @@ local selections = {}
 function addon:OptionsTable()
 	---@type AceConfigOptionsTable
 	local options = {
-		name = "RCLootCouncil",
+		name = addon.DISPLAY_NAME,
 		type = "group",
 		handler = addon,
 		get = DBGet,
@@ -272,20 +272,21 @@ function addon:OptionsTable()
 				name = _G.GENERAL,
 				childGroups = "tab",
 				args = {
-					logo = {
-							order = 1,
-							type = "description",
-							name = " ",
-							image = addon.LOGO_LOCATION,
-							imageWidth = 256,
-							imageHeight = 64,
-							width = 1.6
+					fork = {
+						order = 1,
+						type = "description",
+						name = "Guild fork for WoW Forever",
+						fontSize = "large",
+						width = "full",
 					},
-					version = {
+					upstream = {
 						order = 1.2,
 						type = "description",
-						name = function() return self.tVersion and "|cFF87CEFAv"..self.version.."|r-"..self.tVersion or "|cFF87CEFAv"..self.version.."|r" end,
-						width = 0.9
+						name = function()
+							local version = self.tVersion and (self.version .. "-" .. self.tVersion) or self.version
+							return "Based on RCLootCouncil " .. version
+						end,
+						width = "full",
 					},
 
 					generalSettingsTab = {

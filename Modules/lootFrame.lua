@@ -14,7 +14,8 @@ local CommsRestrictions = addon.Require "Services.CommsRestrictions"
 local entries = {}
 local ENTRY_HEIGHT = 80
 local MAX_ENTRIES = 5
-local MIN_BUTTON_WIDTH = 40
+local MIN_BUTTON_WIDTH = 90
+local PASS_TEXT = "Pass" -- Intentionally not localized, see GuildProfile.lua
 
 local sessionsWaitingRollResultQueue = {}
 local ROLL_TIMEOUT = 3
@@ -390,13 +391,15 @@ do
 				local width = 109 + numButtons * 5
 				for i = 1, numButtons + 1 do
 					if i > numButtons then -- Pass button:
-						b[i] = b[i] or addon:CreateButton(_G.PASS, entry.frame)
-						b[i]:SetText(_G.PASS) -- In case it was already created
+						b[i] = b[i] or addon:CreateButton(PASS_TEXT, entry.frame)
+						b[i]:SetText(PASS_TEXT) -- In case it was already created
+						b[i]:SetAccent(0, 0, 0)
 						b[i]:SetScript("OnClick", function() LootFrame:OnRoll(entry, "PASS") end)
 					else
 						b[i] = b[i] or addon:CreateButton(buttons[i].text, entry.frame)
 						b[i].requireNotes = buttons[i].requireNotes
 						b[i]:SetText(buttons[i].text) -- In case it was already created
+						b[i]:SetAccent(addon:GetResponseColor(entry.type, i))
 						b[i]:SetScript("OnClick", function() LootFrame:OnRoll(entry, i) end)
 					end
 					b[i]:SetWidth(b[i]:GetTextWidth() + 10)

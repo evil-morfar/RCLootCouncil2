@@ -47,7 +47,8 @@ describe("#Import", function()
 			assert.is.equal(
 				"|cffa335ee|Hitem:165514:::::::::::5:4:4799:42:1522:4786::::::|h[Gloves of Spiritual Grace]|h|r",
 				entry.lootWon)
-			assert.is.equal("Mainspec/Need", entry.response)
+			-- History rebuilds response 1 from the active profile, including NOFAME's "Interested".
+			assert.is.equal(addon.db.profile.responses.default[1].text, entry.response)
 			assert.is.equal(0, entry.votes)
 			assert.is.equal("ROGUE", entry.class)
 			assert.is.equal("Battle of Dazar'alor-Heroic", entry.instance)

@@ -6,10 +6,20 @@ manual-changelog:
 
 ignore:
     - README.md
-    - LICENSE.md
+    - .env
+    - ".env.*"
     - __tests
+    - .specs
     - .luacov
     - .scripts
-    - *.meta.lua # TODO Check if this actually works.
+    - .vscode
+    - .github
+    - dist
+    - .release
+    - tools
+    - docs
+    - Media/logo.tga
+    - Media/rc_banner.tga
+    - "*.meta.lua"
 
 enable-nolib-creation: no

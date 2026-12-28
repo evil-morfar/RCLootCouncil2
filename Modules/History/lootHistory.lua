@@ -260,7 +260,7 @@ function LootHistory:BuildData()
 							{ value = addon.Ambiguate(name),              color = addon:GetClassColor(x.class), },
 							{ value = (date .. "-" .. i.time) or "",      args = { id = i.id, }, },
 							{ DoCellUpdate = self.SetCellGear,            args = { i.lootWon, }, },
-							{ value = i.lootWon, },
+							{ value = ItemUtils:GetDisplayLink(i.lootWon), },
 							{ DoCellUpdate = self.SetCellResponse,        args = { color = i.color, response = i.response, responseID = i.responseID or 0, isAwardReason = i.isAwardReason, }, },
 							{ DoCellUpdate = self.SetCellNote, },
 							{ DoCellUpdate = self.SetCellSessionResponses, },
@@ -512,7 +512,7 @@ end
 
 function LootHistory.SetCellResponse(rowFrame, frame, data, cols, row, realrow, column, fShow, table, ...)
 	local args = data[realrow].cols[column].args
-	frame.text:SetText(args.response)
+	frame.text:SetText(addon:GetHistoryDisplayResponse(args.response))
 
 	if args.color and type(args.color) == "table" and type(args.color[1]) == "number" then  -- Never version saves the color with the entry
 		frame.text:SetTextColor(unpack(args.color))
@@ -1155,7 +1155,7 @@ function LootHistory:UpdateMoreInfo(rowFrame, cellFrame, dat, cols, row, realrow
 	tip:AddLine(addon:GetClassIconAndColoredName(row.name, 16))
 	tip:AddLine("")
 	tip:AddDoubleLine(L["Time"] .. ":", (data.time or _G.UNKNOWN) .. " " .. row.date or _G.UNKNOWN, 1, 1, 1, 1, 1, 1)
-	tip:AddDoubleLine(L["Loot won:"], data.lootWon or _G.UNKNOWN, 1, 1, 1, 1, 1, 1)
+	tip:AddDoubleLine(L["Loot won:"], ItemUtils:GetDisplayLink(data.lootWon) or _G.UNKNOWN, 1, 1, 1, 1, 1, 1)
 	if data.itemReplaced1 then
 		tip:AddDoubleLine(L["Item(s) replaced:"], data.itemReplaced1, 1, 1, 1)
 		if data.itemReplaced2 then
@@ -1200,7 +1200,7 @@ function LootHistory:UpdateMoreInfo(rowFrame, cellFrame, dat, cols, row, realrow
 	table.sort(winners, function(a, b)
 		return a[2] < b[2]
 	end)
-	tip:AddLine(format(L["lootHistory_moreInfo_winnersOfItem"], data.lootWon))
+	tip:AddLine(format(L["lootHistory_moreInfo_winnersOfItem"], ItemUtils:GetDisplayLink(data.lootWon)))
 	for _, data in ipairs(winners) do
 		local c = addon:GetClassColor(data[3])
 		tip:AddDoubleLine(addon:GetClassIconAndColoredName(data[2]), data[1], c.r, c.g, c.b, 1, 1, 1)

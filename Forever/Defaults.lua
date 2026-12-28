@@ -11,7 +11,7 @@ defaults.classicAutoPass = true
 defaults.lastUsagePopupSelection = "group_loot" -- The last selection from new usage popup
 
 -- Changes from default
-defaults.currentSkin = "forever"
+defaults.currentSkin = "nofame"
 defaults.autoGroupLootDecor = false
 defaults.showSpecIcon = false
 defaults.ambiguate = false
