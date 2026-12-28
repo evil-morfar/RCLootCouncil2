@@ -259,7 +259,8 @@ function TradeUI:OnEvent_TRADE_SHOW (event, ...)
    
    -- Try to grab the trader from Blizzard UI
    local target = _G.TradeFrameRecipientNameText:GetText()
-   if addon.Utils:IsSecretValue(target) or (not target or target == "") then
+    if addon.Utils:IsSecretValue(target) or (not target or target == "") then
+	addon.Log:D("<TradeUI>", "TradeFrameTradeButton:GetText() returned a secret value or empty string, trying UnitName('NPC')")
 	target = "NPC" -- Otherwise fallback to `UnitName("NPC")`
 	end
 
@@ -442,10 +443,11 @@ function TradeUI:GetFrame()
    f.st:RegisterEvents({
       ["OnClick"] = function(rowFrame, cellFrame, data, cols, row, realrow, column, table, button, ...)
          if addon.inCombat or CheckInteractDistance(Ambiguate(data[realrow].winner, "short"), 2) then -- 2 for trade distance
-			self.lastAttemptedTradeTarget = data[realrow].winner
+            self.lastAttemptedTradeTarget = data[realrow].winner
+			addon.Log:d("<TradeUI>", "Initiating trade with", data[realrow].winner)
             InitiateTrade(Ambiguate(data[realrow].winner, "short"))
          else
-            addon.Log:d("TradeUI row OnClick - unit not in trade distance")
+            addon.Log:d("<TradeUI>", "Target not in trade distance")
          end
 
          -- Return false to have the default OnClick handler take care of left clicks
