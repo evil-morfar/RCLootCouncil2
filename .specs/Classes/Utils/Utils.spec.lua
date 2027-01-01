@@ -148,6 +148,17 @@ describe("#Utils functions", function()
 			assert.are.same({}, Utils.unitNameLookup)
 		end)
 
+		it("should resolve excluded unit tokens on every call", function()
+			local unitName = stub(_G, "UnitName")
+			finally(function() unitName:revert() end)
+			for _, unit in ipairs({ "NPC", "npc", "Target", "target", "player", }) do
+				unitName.returns("1")
+				local first = Utils:UnitName(unit)
+				unitName.returns("2")
+				assert.are_not.equal(first, Utils:UnitName(unit))
+			end
+		end)
+
 		it("can handle missing param", function()
 			assert.has_no.errors(function()
 				Utils:UnitName()

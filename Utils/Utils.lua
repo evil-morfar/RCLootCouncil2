@@ -246,7 +246,7 @@ function Utils:GetNumSpecializationsForClassID(classID)
 	return _G.GetNumSpecializationsForClassID and _G.GetNumSpecializationsForClassID(classID) or 3
 end
 
-local noCache = { "player", "npc", "target"}
+local noCache = { player = true, npc = true, target = true, }
 Utils.unitNameLookup = {}
 ---@param key string
 ---@param name string
